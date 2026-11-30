@@ -1,24 +1,548 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FieldOps | Form Laporan Surveyor</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#1c2d40;font:14px Arial,sans-serif}.wrap{max-width:850px;margin:30px auto;padding:0 16px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 6px 22px #10243a0a}.brand{font-size:22px;font-weight:800;color:#10243a}.sub{color:#66778a;line-height:1.5;margin:7px 0 22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:flex;flex-direction:column;gap:7px}.full{grid-column:1/-1}label{font-size:12px;font-weight:700;color:#526477}input,select,textarea{width:100%;padding:11px;border:1px solid #dce4ed;border-radius:8px;font:14px Arial;background:#fff}textarea{min-height:90px;resize:vertical}button{margin-top:20px;background:#2869bd;color:#fff;border:0;border-radius:8px;padding:13px 18px;font-weight:700;cursor:pointer;width:100%}button:disabled{opacity:.6}.msg{display:none;margin-top:15px;padding:12px;border-radius:8px;line-height:1.5}.ok{display:block;background:#e9f8ef;color:#176b43}.err{display:block;background:#fff0ed;color:#a33325}.foot{font-size:11px;color:#78889a;margin-top:16px}@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:18px}}
-</style></head><body><div class="wrap"><div class="card"><div class="brand">FIELDOPS <span style="color:#2869bd">SURVEY REPORT</span></div><p class="sub">Formulir pelaporan kegiatan lapangan. Isi data dengan benar, lalu kirim. Form ini tidak menyediakan akses ke dashboard atau laporan lain.</p>
-<form id="reportForm"><div class="grid">
-<div class="field"><label>Nama Surveyor *</label><input name="surveyor" required maxlength="100"></div><div class="field"><label>Tanggal Pekerjaan *</label><input name="date" type="date" required></div>
-<div class="field"><label>Proyek / Area *</label><input name="project" required maxlength="150"></div><div class="field"><label>Lokasi / Blok *</label><input name="location" required maxlength="150" placeholder="Contoh: Blok A / Pit 1"></div>
-<div class="field"><label>Jenis Aktivitas *</label><select name="activity" required><option value="">Pilih aktivitas</option><option>Topografi</option><option>Pengukuran Situasi</option><option>Stake Out</option><option>As-Built Survey</option><option>Monitoring Volume</option><option>Pemetaan / GIS</option><option>Investigasi Lapangan</option><option>Lainnya</option></select></div>
-<div class="field"><label>Status Pekerjaan *</label><select name="status" required><option value="Berjalan">Berjalan</option><option value="Selesai">Selesai</option><option value="Terkendala">Terkendala</option><option value="Menunggu">Menunggu</option></select></div>
-<div class="field"><label>Jam Mulai</label><input name="startTime" type="time"></div><div class="field"><label>Jam Selesai</label><input name="endTime" type="time"></div>
-<div class="field"><label>Target Pekerjaan *</label><input name="target" type="number" min="0" step="0.01" required></div><div class="field"><label>Realisasi Pekerjaan *</label><input name="actual" type="number" min="0" step="0.01" required></div>
-<div class="field"><label>Satuan *</label><select name="unit" required><option value="">Pilih satuan</option><option>titik</option><option>hektare</option><option>km</option><option>m</option><option>m²</option><option>m³</option><option>sampel</option><option>pekerjaan</option></select></div><div class="field"><label>Jumlah Personel</label><input name="personnel" type="number" min="1" max="500" step="1" value="1"></div>
-<div class="field full"><label>Koordinat / Referensi Lokasi</label><input name="coordinate" maxlength="300" placeholder="Contoh: E 290787.538, N 542964.668 / tautan Maps"></div>
-<div class="field full"><label>Kendala / Temuan</label><textarea name="issue" maxlength="1500" placeholder="Jelaskan kondisi lapangan atau kendala penting"></textarea></div>
-<div class="field full"><label>Rekomendasi / Tindak Lanjut</label><textarea name="recommendation" maxlength="1500" placeholder="Tindak lanjut yang disarankan"></textarea></div>
-</div><button id="sendBtn" type="submit">Kirim Laporan</button><div id="message" class="msg" role="status"></div></form><div class="foot">Data dikirim langsung ke database FieldOps. Jangan masukkan password atau informasi rahasia pada formulir ini.</div></div></div>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FieldOps | Form Laporan Surveyor</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6fa;
+    color: #1c2d40;
+    font: 14px Arial, sans-serif;
+}
+
+.wrap {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 0 16px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 6px 22px #10243a0a;
+}
+
+.brand {
+    font-size: 22px;
+    font-weight: 800;
+    color: #10243a;
+}
+
+.brand span {
+    color: #2869bd;
+}
+
+.sub {
+    color: #66778a;
+    line-height: 1.5;
+    margin: 7px 0 22px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #526477;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #dce4ed;
+    border-radius: 8px;
+    font: 14px Arial, sans-serif;
+    background: #fff;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #2869bd;
+    box-shadow: 0 0 0 2px #2869bd20;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+button {
+    margin-top: 20px;
+    background: #2869bd;
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 13px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.msg {
+    display: none;
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.msg.ok {
+    display: block;
+    background: #e9f8ef;
+    color: #176b43;
+}
+
+.msg.err {
+    display: block;
+    background: #fff0ed;
+    color: #a33325;
+}
+
+.foot {
+    font-size: 11px;
+    color: #78889a;
+    margin-top: 16px;
+}
+
+@media(max-width:620px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full {
+        grid-column: auto;
+    }
+
+    .card {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+<div class="card">
+
+<div class="brand">
+FIELDOPS <span>SURVEY REPORT</span>
+</div>
+
+<p class="sub">
+Formulir pelaporan kegiatan lapangan.
+Isi data dengan benar, lalu kirim.
+Form ini tidak menyediakan akses ke dashboard atau laporan lain.
+</p>
+
+<form id="reportForm">
+
+<div class="grid">
+
+<div class="field">
+<label>Nama Surveyor *</label>
+<input name="surveyor" required maxlength="100">
+</div>
+
+<div class="field">
+<label>Tanggal Pekerjaan *</label>
+<input name="date" type="date" required>
+</div>
+
+<div class="field">
+<label>Proyek / Area *</label>
+<input name="project" required maxlength="150">
+</div>
+
+<div class="field">
+<label>Lokasi / Blok *</label>
+<input name="location" required maxlength="150"
+placeholder="Contoh: Blok A / Pit 1">
+</div>
+
+<div class="field">
+<label>Jenis Aktivitas *</label>
+<select name="activity" required>
+<option value="">Pilih aktivitas</option>
+<option>Topografi</option>
+<option>Pengukuran Situasi</option>
+<option>Stake Out</option>
+<option>As-Built Survey</option>
+<option>Monitoring Volume</option>
+<option>Pemetaan / GIS</option>
+<option>Investigasi Lapangan</option>
+<option>Lainnya</option>
+</select>
+</div>
+
+<div class="field">
+<label>Status Pekerjaan *</label>
+<select name="status" required>
+<option value="Berjalan">Berjalan</option>
+<option value="Selesai">Selesai</option>
+<option value="Terkendala">Terkendala</option>
+<option value="Menunggu">Menunggu</option>
+</select>
+</div>
+
+<div class="field">
+<label>Jam Mulai</label>
+<input name="startTime" type="time">
+</div>
+
+<div class="field">
+<label>Jam Selesai</label>
+<input name="endTime" type="time">
+</div>
+
+<div class="field">
+<label>Target Pekerjaan *</label>
+<input name="target" type="number"
+min="0" step="0.01" required>
+</div>
+
+<div class="field">
+<label>Realisasi Pekerjaan *</label>
+<input name="actual" type="number"
+min="0" step="0.01" required>
+</div>
+
+<div class="field">
+<label>Satuan *</label>
+<select name="unit" required>
+<option value="">Pilih satuan</option>
+<option>titik</option>
+<option>hektare</option>
+<option>km</option>
+<option>m</option>
+<option>m²</option>
+<option>m³</option>
+<option>sampel</option>
+<option>pekerjaan</option>
+</select>
+</div>
+
+<div class="field">
+<label>Jumlah Personel</label>
+<input name="personnel" type="number"
+min="1" max="500" step="1" value="1">
+</div>
+
+<div class="field full">
+<label>Koordinat / Referensi Lokasi</label>
+<input name="coordinate" maxlength="300"
+placeholder="Contoh: E 290787.538, N 542964.668 / tautan Maps">
+</div>
+
+<div class="field full">
+<label>Kendala / Temuan</label>
+<textarea name="issue" maxlength="1500"
+placeholder="Jelaskan kondisi lapangan atau kendala penting"></textarea>
+</div>
+
+<div class="field full">
+<label>Rekomendasi / Tindak Lanjut</label>
+<textarea name="recommendation" maxlength="1500"
+placeholder="Tindak lanjut yang disarankan"></textarea>
+</div>
+
+</div>
+
+<button id="sendBtn" type="submit">
+Kirim Laporan
+</button>
+
+<div id="message" class="msg" role="status"></div>
+
+</form>
+
+<div class="foot">
+Data dikirim langsung ke database FieldOps.
+Jangan masukkan password atau informasi rahasia pada formulir ini.
+</div>
+
+</div>
+</div>
+
 <script>
-// GANTI dengan URL APLIKASI WEB Apps Script yang berakhiran /exec.
-const API_URL='https://script.google.com/macros/s/AKfycbzNiDNEDpd1TgVMmWsGBEMZ_KhZYi-6dRrnP-lCTH8XWW_N82pp-qeXxq_Z-BOeqtxTyg/exec';
-const $=id=>document.getElementById(id);
-function sendJsonp(params){return new Promise((resolve,reject)=>{const cb='fo_cb_'+Date.now()+'_'+Math.floor(Math.random()*1e6);const script=document.createElement('script');const timer=setTimeout(()=>{cleanup();reject(new Error('Waktu koneksi habis. Periksa internet dan coba kembali.'))},20000);function cleanup(){clearTimeout(timer);delete window[cb];script.remove();}window[cb]=data=>{cleanup();resolve(data)};script.onerror=()=>{cleanup();reject(new Error('Tidak dapat menghubungi server FieldOps. Periksa URL Web App.'))};script.src=API_URL+'?'+new URLSearchParams({...params,callback:cb}).toString();document.body.appendChild(script);});}
-$('reportForm').addEventListener('submit',async e=>{e.preventDefault();if(!API_URL.startsWith('https://script.google.com/macros/s/')||!API_URL.endsWith('/exec')){show('Alamat Apps Script belum diatur pada form.html.','err');return;}const form=new FormData(e.currentTarget);const r=Object.fromEntries(form.entries());r.target=Number(r.target);r.actual=Number(r.actual);r.personnel=Number(r.personnel||1);const payload=JSON.stringify(r);if(payload.length>6500){show('Keterangan terlalu panjang. Ringkas kendala/rekomendasi.','err');return;}$('sendBtn').disabled=true;$('sendBtn').textContent='Mengirim...';try{const res=await sendJsonp({action:'submit',payload});if(!res.ok)throw new Error(res.message||'Laporan gagal disimpan.');show('Laporan berhasil tersimpan. Nomor laporan: '+res.data.id,'ok');e.currentTarget.reset();e.currentTarget.date.value=new Date().toISOString().slice(0,10);e.currentTarget.personnel.value=1;}catch(err){show(err.message||String(err),'err');}finally{$('sendBtn').disabled=false;$('sendBtn').textContent='Kirim Laporan';}});
-function show(msg,kind){$('message').className='msg '+kind;$('message').textContent=msg;}
-document.querySelector('[name="date"]').value=new Date().toISOString().slice(0,10);
-</script></body></html>
+
+// ========================================
+// KONFIGURASI GOOGLE APPS SCRIPT
+// ========================================
+
+// GANTI dengan URL Web App Anda yang berakhiran /exec.
+
+const API_URL = 'GANTI_DENGAN_URL_WEB_APP_ANDA';
+
+
+// ========================================
+// FUNGSI DASAR
+// ========================================
+
+const $ = id => document.getElementById(id);
+
+function show(message, type) {
+    const messageBox = $('message');
+
+    if (!messageBox) return;
+
+    messageBox.className = 'msg ' + type;
+    messageBox.textContent = message;
+}
+
+
+// ========================================
+// PENGIRIMAN DATA JSONP
+// ========================================
+
+function sendJsonp(params) {
+
+    return new Promise((resolve, reject) => {
+
+        const callbackName =
+            'fo_cb_' + Date.now() + '_' +
+            Math.floor(Math.random() * 1000000);
+
+        const script = document.createElement('script');
+
+        let finished = false;
+
+        function cleanup() {
+
+            if (finished) return;
+
+            finished = true;
+
+            clearTimeout(timer);
+
+            delete window[callbackName];
+
+            script.remove();
+        }
+
+        const timer = setTimeout(() => {
+
+            cleanup();
+
+            reject(new Error(
+                'Waktu koneksi habis. Periksa internet dan URL Apps Script.'
+            ));
+
+        }, 20000);
+
+        window[callbackName] = data => {
+
+            cleanup();
+
+            resolve(data);
+
+        };
+
+        script.onerror = () => {
+
+            cleanup();
+
+            reject(new Error(
+                'Tidak dapat menghubungi server FieldOps. Periksa URL Web App.'
+            ));
+
+        };
+
+        const query = new URLSearchParams({
+            ...params,
+            callback: callbackName
+        });
+
+        script.src = API_URL + '?' + query.toString();
+
+        document.body.appendChild(script);
+
+    });
+
+}
+
+
+// ========================================
+// RESET FORMULIR
+// ========================================
+
+function resetReportForm(formElement) {
+
+    if (!formElement) {
+        console.error('Form reportForm tidak ditemukan.');
+        return;
+    }
+
+    formElement.reset();
+
+    const dateField =
+        formElement.querySelector('[name="date"]');
+
+    const personnelField =
+        formElement.querySelector('[name="personnel"]');
+
+    if (dateField) {
+        dateField.value = new Date().toISOString().slice(0, 10);
+    }
+
+    if (personnelField) {
+        personnelField.value = 1;
+    }
+
+}
+
+
+// ========================================
+// PROSES PENGIRIMAN LAPORAN
+// ========================================
+
+const reportForm = $('reportForm');
+
+if (reportForm) {
+
+    reportForm.addEventListener('submit', async function(e) {
+
+        e.preventDefault();
+
+        // Periksa URL Apps Script
+
+        if (
+            !API_URL.startsWith('https://script.google.com/macros/s/') ||
+            !API_URL.endsWith('/exec')
+        ) {
+
+            show(
+                'Alamat Apps Script belum diatur pada form.html.',
+                'err'
+            );
+
+            return;
+        }
+
+        const formElement = e.currentTarget;
+
+        const formData = new FormData(formElement);
+
+        const report = Object.fromEntries(formData.entries());
+
+        report.target = Number(report.target);
+        report.actual = Number(report.actual);
+        report.personnel = Number(report.personnel || 1);
+
+        const payload = JSON.stringify(report);
+
+        // Validasi ukuran payload
+
+        if (payload.length > 6500) {
+
+            show(
+                'Keterangan terlalu panjang. Ringkas kendala atau rekomendasi.',
+                'err'
+            );
+
+            return;
+        }
+
+        // Nonaktifkan tombol saat pengiriman
+
+        $('sendBtn').disabled = true;
+        $('sendBtn').textContent = 'Mengirim...';
+
+        try {
+
+            const response = await sendJsonp({
+
+                action: 'submit',
+
+                payload: payload
+
+            });
+
+            if (!response || !response.ok) {
+
+                throw new Error(
+                    response?.message || 'Laporan gagal disimpan.'
+                );
+
+            }
+
+            // Berhasil
+
+            show(
+                'Laporan berhasil tersimpan. Nomor laporan: ' +
+                response.data.id,
+                'ok'
+            );
+
+            // Reset hanya setelah server mengonfirmasi penyimpanan
+
+            resetReportForm(formElement);
+
+        }
+
+        catch(error) {
+
+            show(
+                error.message || String(error),
+                'err'
+            );
+
+        }
+
+        finally {
+
+            $('sendBtn').disabled = false;
+
+            $('sendBtn').textContent = 'Kirim Laporan';
+
+        }
+
+    });
+
+}
+
+
+// ========================================
+// PENGATURAN TANGGAL OTOMATIS
+// ========================================
+
+resetReportForm($('reportForm'));
+
+</script>
+
+</body>
+</html>
