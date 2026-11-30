@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243a">
+  <title>FieldOps — Survey Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{--navy:#10243a;--navy2:#193650;--blue:#2878e5;--cyan:#20b8c8;--bg:#f3f6fa;--card:#fff;--text:#18283a;--muted:#718096;--line:#e6ebf1;--green:#169b70;--amber:#d99022;--red:#d65353;--shadow:0 8px 28px rgba(20,42,67,.07)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:244px;background:var(--navy);color:#dce7f2;padding:25px 17px;display:flex;flex-direction:column;z-index:5}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 10px 30px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2d8bfa,#20c5c5);display:grid;place-items:center;color:white;font-weight:800;font-size:18px}.brand strong{font:800 16px Manrope}.brand small{display:block;color:#8fa5ba;font-size:10px;letter-spacing:1.4px;margin-top:2px}
+    .nav-label{font-size:10px;letter-spacing:1.5px;color:#718ba3;padding:10px 12px}.nav-btn{border:0;background:transparent;color:#aebfd0;padding:12px;border-radius:10px;text-align:left;display:flex;gap:12px;align-items:center;width:100%;font-size:13px;margin:3px 0}.nav-btn.active,.nav-btn:hover{background:#25425d;color:#fff}.nav-ico{width:20px;text-align:center;font-size:16px}.side-foot{margin-top:auto;border-top:1px solid #2c465f;padding:18px 10px 0;color:#8fa5ba;font-size:11px;line-height:1.7}
+    .main{margin-left:244px;min-height:100vh}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:4}.crumb{font:700 15px Manrope}.crumb small{display:block;color:var(--muted);font:400 11px 'DM Sans';margin-top:4px}.top-actions{display:flex;align-items:center;gap:12px}.status-pill{font-size:11px;background:#eaf7f2;color:#16835f;padding:7px 11px;border-radius:20px}.avatar{width:34px;height:34px;border-radius:50%;background:#dceaff;color:#2768bf;display:grid;place-items:center;font-weight:700;font-size:12px}
+    .content{padding:29px 34px 50px;max-width:1500px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:23px;gap:15px}.eyebrow{font-size:10px;color:var(--blue);font-weight:700;letter-spacing:1.6px;text-transform:uppercase}.page-head h1{font:800 25px Manrope;margin:7px 0 5px;letter-spacing:-.7px}.page-head p{margin:0;color:var(--muted);font-size:12px}.btn{border:0;border-radius:9px;padding:10px 15px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:8px}.btn-primary{background:var(--blue);color:white;box-shadow:0 5px 12px #2878e52a}.btn-light{background:#edf3fa;color:#34506b}.btn-dark{background:var(--navy);color:white}.btn:disabled{opacity:.55;cursor:wait}
+    .grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.kpi{padding:18px 19px;position:relative;overflow:hidden}.kpi-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:600}.kpi-icon{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;background:#edf4ff;color:var(--blue);font-size:15px}.kpi-value{font:800 27px Manrope;margin:12px 0 3px;letter-spacing:-1px}.kpi-note{font-size:10px;color:var(--muted)}.kpi-note b{color:var(--green)}
+    .analytics{grid-template-columns:1.55fr 1fr;margin-bottom:17px}.panel{padding:19px 20px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.panel-head h3{font:700 13px Manrope;margin:0}.panel-head small{font-size:10px;color:var(--muted)}.chart-wrap{height:225px;position:relative}.status-list{display:grid;gap:16px;padding:8px 2px}.status-row{display:grid;grid-template-columns:90px 1fr 30px;gap:10px;align-items:center;font-size:11px}.track{height:8px;border-radius:8px;background:#edf1f5;overflow:hidden}.fill{height:100%;border-radius:8px;background:var(--blue)}.status-row:nth-child(2) .fill{background:var(--green)}.status-row:nth-child(3) .fill{background:var(--amber)}.status-row:nth-child(4) .fill{background:var(--red)}
+    .bottom-grid{grid-template-columns:1.55fr 1fr}.table-card{overflow:hidden}.table-tools{display:flex;gap:8px;align-items:center}.search{border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:11px;outline:none;width:190px}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#8290a0;font-size:9px;letter-spacing:.8px;text-transform:uppercase;background:#fafbfd;padding:12px 17px}td{padding:13px 17px;border-top:1px solid #eef1f5;font-size:11px}td strong{font-size:11px}.muted{color:var(--muted)}.tag{font-size:9px;font-weight:700;padding:5px 8px;border-radius:20px;display:inline-block}.tag.done{background:#e7f7f0;color:#16835f}.tag.progress{background:#eaf2ff;color:#286dc6}.tag.issue{background:#fff3df;color:#b77916}.tag.pending{background:#f0f2f5;color:#6f7c8b}.insight{padding:19px}.insight-item{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid #edf0f4}.insight-item:last-child{border:0}.insight-icon{width:29px;height:29px;flex:none;border-radius:9px;background:#fff4e4;color:#c1841e;display:grid;place-items:center}.insight-item strong{font-size:11px;display:block;margin-bottom:4px}.insight-item p{font-size:10px;color:var(--muted);margin:0;line-height:1.5}
+    .view{display:none}.view.active{display:block}.form-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.8fr);gap:18px}.form-card{padding:23px}.form-section{font:700 13px Manrope;margin:0 0 17px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:10px;font-weight:700;color:#536579}.field input,.field select,.field textarea{border:1px solid #dfe6ed;border-radius:8px;padding:11px 12px;font-size:12px;background:#fff;outline:none;color:var(--text);width:100%}.field input:focus,.field select:focus,.field textarea:focus{border-color:#78aaf0;box-shadow:0 0 0 3px #2878e512}.field textarea{min-height:90px;resize:vertical}.hint{font-size:10px;color:var(--muted)}.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.side-info{padding:20px;height:max-content}.side-info h3{font:700 13px Manrope;margin:0 0 12px}.side-info p,.side-info li{font-size:11px;color:var(--muted);line-height:1.7}.side-info ul{padding-left:17px}.notice{padding:12px;border-radius:9px;background:#edf5ff;color:#38699e;font-size:10px;line-height:1.6;margin-top:15px}
+    .toolbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.toolbar-left{display:flex;gap:8px;flex-wrap:wrap}.toolbar select{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:white;font-size:11px;color:#526477}.empty{text-align:center;padding:35px;color:var(--muted);font-size:12px}.toast{position:fixed;right:22px;bottom:22px;background:#17344d;color:#fff;padding:13px 17px;border-radius:10px;font-size:12px;box-shadow:var(--shadow);z-index:20;display:none;max-width:340px}.toast.show{display:block}.modal-back{position:fixed;inset:0;background:#0b1b2c88;z-index:15;display:none;place-items:center;padding:20px}.modal-back.show{display:grid}.modal{background:#fff;border-radius:14px;padding:23px;max-width:440px;width:100%}.modal h3{font:700 16px Manrope;margin:0 0 8px}.modal p{font-size:11px;color:var(--muted);line-height:1.6}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    @media(max-width:1050px){.sidebar{width:205px}.main{margin-left:205px}.kpis{grid-template-columns:repeat(2,1fr)}.analytics,.bottom-grid{grid-template-columns:1fr}}
+    @media(max-width:700px){.sidebar{position:static;width:auto;height:auto;padding:12px;display:block}.brand{padding:0 5px 10px}.sidebar .nav-label,.side-foot{display:none}.navs{display:flex;overflow:auto;gap:5px}.nav-btn{width:auto;white-space:nowrap;padding:9px 11px;font-size:11px}.main{margin:0}.topbar{height:60px;padding:0 16px}.content{padding:22px 14px 35px}.page-head{align-items:flex-start;flex-direction:column}.page-head h1{font-size:22px}.kpis{gap:9px}.kpi{padding:14px}.kpi-value{font-size:23px}.form-layout{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top-actions .status-pill{display:none}.search{width:145px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">F</div><div><strong>FieldOps</strong><small>SURVEY MANAGEMENT</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <div class="navs">
+      <button class="nav-btn active" data-view="dashboard"><span class="nav-ico">▦</span> Dashboard</button>
+      <button class="nav-btn" data-view="input"><span class="nav-ico">＋</span> Input Laporan</button>
+      <button class="nav-btn" data-view="reports"><span class="nav-ico">▤</span> Data Laporan</button>
+    </div>
+    <div class="side-foot">FIELD OPERATIONS<br>Monitoring pekerjaan survey<br><span id="connectionText">Mode demo · data lokal</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb" id="topTitle">Dashboard Overview<small id="todayLabel">Ringkasan aktivitas lapangan</small></div>
+      <div class="top-actions"><span class="status-pill" id="syncStatus">● Demo mode</span><div class="avatar">AD</div></div>
+    </header>
+    <div class="content">
+      <section class="view active" id="view-dashboard">
+        <div class="page-head"><div><div class="eyebrow">CONTROL CENTER / OVERVIEW</div><h1>Monitoring Lapangan</h1><p>Pantau progres, produktivitas, dan kendala pekerjaan surveyor.</p></div><button class="btn btn-primary" onclick="showView('input')">＋ Buat Laporan</button></div>
+        <div class="grid kpis">
+          <div class="card kpi"><div class="kpi-top">Total Laporan <span class="kpi-icon">▤</span></div><div class="kpi-value" id="kTotal">0</div><div class="kpi-note">Seluruh laporan yang masuk</div></div>
+          <div class="card kpi"><div class="kpi-top">Pekerjaan Selesai <span class="kpi-icon" style="background:#e8f7f1;color:#169b70">✓</span></div><div class="kpi-value" id="kDone">0</div><div class="kpi-note" id="kDoneNote">0% dari total laporan</div></div>
+          <div class="card kpi"><div class="kpi-top">Sedang Berjalan <span class="kpi-icon" style="background:#eaf2ff;color:#2878e5">◷</span></div><div class="kpi-value" id="kProgress">0</div><div class="kpi-note">Laporan dalam proses</div></div>
+          <div class="card kpi"><div class="kpi-top">Kendala Lapangan <span class="kpi-icon" style="background:#fff3e2;color:#c1841e">!</span></div><div class="kpi-value" id="kIssue">0</div><div class="kpi-note">Perlu tindak lanjut koordinator</div></div>
+        </div>
+        <div class="grid analytics">
+          <div class="card panel"><div class="panel-head"><h3>Tren Laporan Harian</h3><small>7 hari terakhir</small></div><div class="chart-wrap"><canvas id="trendChart"></canvas></div></div>
+          <div class="card panel"><div class="panel-head"><h3>Komposisi Status</h3><small>Distribusi laporan</small></div><div class="status-list" id="statusBars"></div></div>
+        </div>
+        <div class="grid bottom-grid">
+          <div class="card table-card"><div class="panel panel-head"><h3>Laporan Terbaru</h3><button class="btn btn-light" onclick="showView('reports')">Lihat semua →</button></div><div class="table-scroll"><table><thead><tr><th>Tanggal</th><th>Surveyor</th><th>Aktivitas</th><th>Progres</th><th>Status</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+          <div class="card insight"><div class="panel-head"><h3>Insight & Rekomendasi</h3><small>Otomatis</small></div><div id="insights"></div></div>
+        </div>
+      </section>
+      <section class="view" id="view-input">
+        <div class="page-head"><div><div class="eyebrow">FIELD SUBMISSION / FORM</div><h1>Input Laporan Survey</h1><p>Isi data pekerjaan secara aktual setelah atau selama kegiatan lapangan.</p></div></div>
+        <div class="form-layout">
+          <form class="card form-card" id="reportForm">
+            <h3 class="form-section">01 — Informasi Pekerjaan</h3>
+            <div class="form-grid">
+              <div class="field"><label>Nama Surveyor *</label><input name="surveyor" required placeholder="Nama lengkap"></div>
+              <div class="field"><label>Tanggal Pekerjaan *</label><input name="date" type="date" required></div>
+              <div class="field"><label>Proyek / Area *</label><input name="project" required placeholder="Nama proyek atau area"></div>
+              <div class="field"><label>Lokasi / Blok *</label><input name="location" required placeholder="Contoh: Blok A / Pit 1"></div>
+              <div class="field"><label>Jenis Aktivitas *</label><select name="activity" required><option value="">Pilih aktivitas</option><option>Topografi</option><option>Pengukuran Situasi</option><option>Stake Out</option><option>As-Built Survey</option><option>Monitoring Volume</option><option>Pemetaan / GIS</option><option>Investigasi Lapangan</option><option>Lainnya</option></select></div>
+              <div class="field"><label>Status Pekerjaan *</label><select name="status" required><option value="Berjalan">Berjalan</option><option value="Selesai">Selesai</option><option value="Terkendala">Terkendala</option><option value="Menunggu">Menunggu</option></select></div>
+              <div class="field"><label>Jam Mulai</label><input name="startTime" type="time"></div>
+              <div class="field"><label>Jam Selesai</label><input name="endTime" type="time"></div>
+            </div>
+            <h3 class="form-section" style="margin-top:25px">02 — Capaian & Produktivitas</h3>
+            <div class="form-grid">
+              <div class="field"><label>Target Pekerjaan *</label><input name="target" type="number" min="0" step="0.01" required placeholder="Contoh: 100"></div>
+              <div class="field"><label>Realisasi Pekerjaan *</label><input name="actual" type="number" min="0" step="0.01" required placeholder="Contoh: 75"></div>
+              <div class="field"><label>Satuan *</label><select name="unit" required><option value="">Pilih satuan</option><option> titik</option><option> hektare</option><option> km</option><option> m</option><option> m²</option><option> m³</option><option> sampel</option><option> pekerjaan</option></select></div>
+              <div class="field"><label>Jumlah Personel</label><input name="personnel" type="number" min="1" step="1" value="1"></div>
+              <div class="field full"><label>Koordinat / Referensi Lokasi</label><input name="coordinate" placeholder="Contoh: E 290787.538, N 542964.668 / link Maps"></div>
+            </div>
+            <h3 class="form-section" style="margin-top:25px">03 — Catatan Lapangan</h3>
+            <div class="form-grid">
+              <div class="field full"><label>Kendala / Temuan</label><textarea name="issue" placeholder="Jelaskan kendala, kondisi lapangan, atau temuan penting..."></textarea></div>
+              <div class="field full"><label>Rekomendasi / Tindak Lanjut</label><textarea name="recommendation" placeholder="Apa yang perlu dilakukan oleh koordinator atau tim berikutnya?"></textarea></div>
+            </div>
+            <div class="form-actions"><button type="reset" class="btn btn-light">Reset</button><button type="submit" class="btn btn-primary" id="submitBtn">Kirim Laporan →</button></div>
+          </form>
+          <aside class="card side-info"><h3>Petunjuk Pengisian</h3><p>Pastikan data yang dimasukkan sesuai kondisi aktual di lapangan.</p><ul><li>Gunakan tanggal pelaksanaan pekerjaan.</li><li>Isi target dan realisasi dengan satuan yang sama.</li><li>Pilih status <b>Terkendala</b> jika membutuhkan intervensi koordinator.</li><li>Tuliskan koordinat atau referensi lokasi agar pekerjaan mudah ditelusuri.</li></ul><div class="notice"><b>Perhitungan otomatis</b><br>Persentase capaian dihitung dari realisasi ÷ target × 100%. Nilai di atas 100% akan tetap ditampilkan sebagai capaian aktual.</div><div class="notice" style="background:#fff7e9;color:#96681e"><b>Catatan integrasi</b><br>Mode demo menyimpan data di browser. Hubungkan URL Apps Script pada file <b>config.js</b> agar laporan tersimpan di Google Sheets.</div></aside>
+        </div>
+      </section>
+      <section class="view" id="view-reports">
+        <div class="page-head"><div><div class="eyebrow">DATA CENTER / RECORDS</div><h1>Database Laporan</h1><p>Telusuri, filter, dan evaluasi seluruh laporan yang diterima.</p></div><button class="btn btn-light" onclick="exportCSV()">↓ Export CSV</button></div>
+        <div class="card panel">
+          <div class="toolbar"><div class="toolbar-left"><input class="search" id="searchInput" placeholder="Cari surveyor / proyek..."><select id="statusFilter"><option value="">Semua status</option><option>Berjalan</option><option>Selesai</option><option>Terkendala</option><option>Menunggu</option></select><select id="activityFilter"><option value="">Semua aktivitas</option><option>Topografi</option><option>Pengukuran Situasi</option><option>Stake Out</option><option>As-Built Survey</option><option>Monitoring Volume</option><option>Pemetaan / GIS</option><option>Investigasi Lapangan</option><option>Lainnya</option></select></div><small class="muted" id="recordCount"></small></div>
+          <div class="table-scroll"><table><thead><tr><th>Tanggal</th><th>Surveyor</th><th>Proyek / Area</th><th>Aktivitas</th><th>Realisasi</th><th>Capaian</th><th>Status</th></tr></thead><tbody id="allRows"></tbody></table></div>
+          <div id="emptyState" class="empty" style="display:none">Belum ada laporan yang sesuai dengan filter.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-back" id="configModal"><div class="modal"><h3>Konfigurasi koneksi</h3><p>Masukkan URL deployment Google Apps Script. URL disimpan di browser ini.</p><div class="field"><label>Apps Script Web App URL</label><input id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec"></div><div class="modal-actions"><button class="btn btn-light" onclick="closeConfig()">Batal</button><button class="btn btn-primary" onclick="saveConfig()">Simpan & Hubungkan</button></div></div></div>
+<script src="config.js"></script>
+<script>
+const DEMO = [
+ {id:'DEMO-001',date:todayISO(),surveyor:'Andi Pratama',project:'Optimalisasi Lahan',location:'Blok A',activity:'Topografi',status:'Selesai',target:100,actual:92,unit:'titik',personnel:3,issue:'',recommendation:'Lanjutkan pengukuran batas timur.'},
+ {id:'DEMO-002',date:todayISO(),surveyor:'Rizky Maulana',project:'Optimalisasi Lahan',location:'Blok B',activity:'Pengukuran Situasi',status:'Berjalan',target:5,actual:3.2,unit:'hektare',personnel:2,issue:'',recommendation:'Selesaikan area sisi utara.'},
+ {id:'DEMO-003',date:todayISO(),surveyor:'Dina Safitri',project:'Jalan Akses',location:'STA 0+500',activity:'Stake Out',status:'Terkendala',target:40,actual:12,unit:'titik',personnel:2,issue:'Hujan dan akses tertutup alat berat.',recommendation:'Koordinasi pembukaan akses dengan pengawas.'},
+ {id:'DEMO-004',date:yesterdayISO(),surveyor:'Fajar Hidayat',project:'Jalan Akses',location:'STA 1+200',activity:'As-Built Survey',status:'Selesai',target:30,actual:34,unit:'titik',personnel:2,issue:'',recommendation:''},
+ {id:'DEMO-005',date:yesterdayISO(),surveyor:'Andi Pratama',project:'Area Disposal',location:'Dump 02',activity:'Monitoring Volume',status:'Menunggu',target:2500,actual:0,unit:'m³',personnel:1,issue:'Menunggu alat ukur tersedia.',recommendation:'Jadwalkan ulang pengukuran.'}
+];
+let reports = [], trendChart;
+const $ = id => document.getElementById(id);
+function todayISO(){return new Date().toISOString().slice(0,10)}
+function yesterdayISO(){let d=new Date();d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)}
+function fmtDate(s){if(!s)return '-';let d=new Date(s+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}
+function pct(r){return Number(r.target)>0?Number(r.actual)/Number(r.target)*100:0}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('view-'+v).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===v));let names={dashboard:'Dashboard Overview',input:'Input Laporan',reports:'Data Laporan'};$('topTitle').childNodes[0].textContent=names[v];if(v==='reports')renderReports()}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+$('todayLabel').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function statusTag(s){let c={'Selesai':'done','Berjalan':'progress','Terkendala':'issue','Menunggu':'pending'}[s]||'pending';return `<span class="tag ${c}">${esc(s)}</span>`}
+function render(){
+ const total=reports.length, done=reports.filter(r=>r.status==='Selesai').length, prog=reports.filter(r=>r.status==='Berjalan').length, issue=reports.filter(r=>r.status==='Terkendala').length;
+ $('kTotal').textContent=total;$('kDone').textContent=done;$('kProgress').textContent=prog;$('kIssue').textContent=issue;$('kDoneNote').textContent=(total?Math.round(done/total*100):0)+'% dari total laporan';
+ const statuses=['Selesai','Berjalan','Terkendala','Menunggu'];$('statusBars').innerHTML=statuses.map(s=>{let n=reports.filter(r=>r.status===s).length;return `<div class="status-row"><span>${s}</span><div class="track"><div class="fill" style="width:${total?n/total*100:0}%"></div></div><b>${n}</b></div>`}).join('');
+ const recent=[...reports].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+ $('recentRows').innerHTML=recent.length?recent.map(r=>`<tr><td>${fmtDate(r.date)}</td><td><strong>${esc(r.surveyor)}</strong></td><td>${esc(r.activity)}</td><td>${Math.round(pct(r))}%</td><td>${statusTag(r.status)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Belum ada laporan.</td></tr>';
+ renderInsights();renderTrend();renderReports();
+}
+function renderInsights(){
+ let total=reports.length, issues=reports.filter(r=>r.status==='Terkendala'), avg=total?reports.reduce((a,r)=>a+pct(r),0)/total:0;
+ let low=reports.filter(r=>r.status!=='Menunggu'&&r.target>0&&pct(r)<50);
+ let items=[];
+ if(issues.length)items.push(['!','Prioritaskan '+issues.length+' laporan terkendala',issues.slice(0,2).map(x=>x.surveyor+' — '+(x.issue||x.location)).join('; ')]);
+ if(low.length)items.push(['↗','Capaian di bawah 50%',low.length+' laporan perlu dievaluasi terhadap target dan kondisi lapangan.']);
+ if(total&&avg>=90)items.push(['✓','Capaian rata-rata tinggi','Rata-rata capaian seluruh laporan '+Math.round(avg)+'%. Pertahankan pola kerja saat ini.']);
+ if(!items.length)items.push(['i','Belum ada peringatan khusus','Data akan dianalisis otomatis setelah laporan mulai diterima.']);
+ $('insights').innerHTML=items.map(x=>`<div class="insight-item"><div class="insight-icon">${x[0]}</div><div><strong>${esc(x[1])}</strong><p>${esc(x[2])}</p></div></div>`).join('');
+}
+function renderTrend(){
+ let labels=[],data=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=d.toISOString().slice(0,10);labels.push(d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'}));data.push(reports.filter(r=>r.date===key).length)}
+ if(trendChart)trendChart.destroy();let ctx=$('trendChart').getContext('2d');trendChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{label:'Laporan',data,borderColor:'#2878e5',backgroundColor:'rgba(40,120,229,.10)',fill:true,tension:.35,pointRadius:3,pointBackgroundColor:'#2878e5'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,ticks:{precision:0,font:{size:10}},grid:{color:'#edf1f5'}}}}});
+}
+function renderReports(){
+ let q=($('searchInput')?.value||'').toLowerCase(),st=$('statusFilter')?.value||'',ac=$('activityFilter')?.value||'';
+ let arr=reports.filter(r=>([r.surveyor,r.project,r.location].join(' ').toLowerCase().includes(q))&&(!st||r.status===st)&&(!ac||r.activity===ac));
+ $('recordCount').textContent=arr.length+' laporan';$('emptyState').style.display=arr.length?'none':'block';
+ $('allRows').innerHTML=arr.map(r=>`<tr><td>${fmtDate(r.date)}</td><td><strong>${esc(r.surveyor)}</strong></td><td>${esc(r.project)}<br><span class="muted">${esc(r.location)}</span></td><td>${esc(r.activity)}</td><td>${Number(r.actual||0).toLocaleString('id-ID')} ${esc(r.unit||'')}</td><td><strong>${Math.round(pct(r))}%</strong></td><td>${statusTag(r.status)}</td></tr>`).join('');
+}
+['searchInput','statusFilter','activityFilter'].forEach(id=>$(id)?.addEventListener('input',renderReports));
+function loadLocal(){try{let saved=JSON.parse(localStorage.getItem('fsms_reports')||'null');reports=Array.isArray(saved)?saved:DEMO.map(x=>({...x}));}catch(e){reports=DEMO.map(x=>({...x}))}render()}
+function jsonp(params){
+ return new Promise((resolve,reject)=>{let cb='fsms_cb_'+Date.now()+'_'+Math.floor(Math.random()*9999);let script=document.createElement('script');let timer=setTimeout(()=>{cleanup();reject(new Error('Koneksi timeout'))},15000);function cleanup(){clearTimeout(timer);delete window[cb];script.remove()}window[cb]=data=>{cleanup();resolve(data)};let url=CONFIG.API_URL+'?'+new URLSearchParams({...params,callback:cb,token:CONFIG.API_TOKEN||''}).toString();script.onerror=()=>{cleanup();reject(new Error('Gagal mengakses Apps Script'))};script.src=url;document.body.appendChild(script)});
+}
+async function syncFromServer(){
+ if(!CONFIG.API_URL||CONFIG.API_URL.includes('ISI_URL'))return;
+ try{$('syncStatus').textContent='● Menghubungkan';let res=await jsonp({action:'list'});if(res.ok&&Array.isArray(res.data)){reports=res.data;localStorage.setItem('fsms_reports',JSON.stringify(reports));$('syncStatus').textContent='● Terhubung';$('connectionText').textContent='Google Sheets aktif';render()}else throw new Error(res.message||'Respons server tidak valid')}
+ catch(e){$('syncStatus').textContent='● Mode lokal';$('connectionText').textContent='Koneksi gagal · data lokal';showToast('Tidak dapat memuat data server: '+e.message)}
+}
+$('reportForm').addEventListener('submit',async e=>{
+ e.preventDefault();let f=new FormData(e.target),r=Object.fromEntries(f.entries());r.id='RPT-'+Date.now();r.target=Number(r.target);r.actual=Number(r.actual);r.personnel=Number(r.personnel||1);r.createdAt=new Date().toISOString();
+ if(r.actual<0||r.target<0){showToast('Target dan realisasi tidak boleh negatif.');return}
+ let btn=$('submitBtn');btn.disabled=true;btn.textContent='Mengirim...';
+ try{
+   if(CONFIG.API_URL&&!CONFIG.API_URL.includes('ISI_URL')){let res=await jsonp({action:'submit',payload:JSON.stringify(r)});if(!res.ok)throw new Error(res.message||'Gagal menyimpan');}
+   else{reports.unshift(r);localStorage.setItem('fsms_reports',JSON.stringify(reports));}
+   if(!CONFIG.API_URL||CONFIG.API_URL.includes('ISI_URL')){reports.unshift(r);localStorage.setItem('fsms_reports',JSON.stringify(reports));}
+   e.target.reset();e.target.elements.date.value=todayISO();e.target.elements.personnel.value=1;showToast('Laporan berhasil disimpan.');render();showView('dashboard');
+ }catch(err){showToast('Laporan belum tersimpan: '+err.message)}
+ finally{btn.disabled=false;btn.textContent='Kirim Laporan →'}
+});
+function exportCSV(){let rows=[['Tanggal','Surveyor','Proyek','Lokasi','Aktivitas','Status','Target','Realisasi','Satuan','Capaian (%)','Personel','Kendala','Rekomendasi'],...reports.map(r=>[r.date,r.surveyor,r.project,r.location,r.activity,r.status,r.target,r.actual,r.unit,Math.round(pct(r)),r.personnel,r.issue,r.recommendation])];let csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.download='rekap_laporan_survey.csv';a.click();URL.revokeObjectURL(a.href)}
+function openConfig(){$('apiUrlInput').value=CONFIG.API_URL||'';$('configModal').classList.add('show')}
+function closeConfig(){$('configModal').classList.remove('show')}
+function saveConfig(){let u=$('apiUrlInput').value.trim();if(u&&!u.startsWith('https://script.google.com/macros/s/')){showToast('URL Apps Script tidak sesuai.');return}localStorage.setItem('fsms_api_url',u);CONFIG.API_URL=u;closeConfig();syncFromServer()}
+document.querySelector('.avatar').addEventListener('click',openConfig);
+$('reportForm').elements.date.value=todayISO();
+loadLocal();if(localStorage.getItem('fsms_api_url'))CONFIG.API_URL=localStorage.getItem('fsms_api_url');syncFromServer();
+</script>
+</body>
+</html>
